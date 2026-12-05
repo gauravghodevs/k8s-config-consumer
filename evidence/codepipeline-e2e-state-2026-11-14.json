@@ -67,7 +67,7 @@
                         "status": "Succeeded",
                         "summary": "JUnit suite and image build verified",
                         "lastStatusChange": "2026-11-14T18:17:33.403000+00:00",
-                        "lastUpdatedBy": "arn:aws:iam::383071508649:user/blast-radius-deployer"
+                        "lastUpdatedBy": "arn:aws:iam::<AWS_ACCOUNT_ID>:user/blast-radius-deployer"
                     }
                 }
             ],
@@ -94,7 +94,7 @@
                         "externalExecutionUrl": "https://console.aws.amazon.com/codedeploy/home?region=ap-south-1#/deployments/d-QXG8033OL",
                         "errorDetails": {
                             "code": "JobFailed",
-                            "message": "Deployment d-QXG8033OL failed. Error code: IAM_ROLE_PERMISSIONS; Error message: The IAM role arn:aws:iam::383071508649:role/blast-radius-codedeploy-role does not give you permission to perform operations in the following AWS service: Amazon S3. Contact your AWS administrator if you need help. If you are an AWS administrator, you can grant permissions to your users or groups by creating IAM policies. Rollback message: Deployment d-QXG8033OL terminated. Automatic rollback is triggered with a DeploymentId d-0UGSRG3OL"
+                            "message": "Deployment d-QXG8033OL failed. Error code: IAM_ROLE_PERMISSIONS; Error message: The IAM role arn:aws:iam::<AWS_ACCOUNT_ID>:role/blast-radius-codedeploy-role does not give you permission to perform operations in the following AWS service: Amazon S3. Contact your AWS administrator if you need help. If you are an AWS administrator, you can grant permissions to your users or groups by creating IAM policies. Rollback message: Deployment d-QXG8033OL terminated. Automatic rollback is triggered with a DeploymentId d-0UGSRG3OL"
                         }
                     },
                     "entityUrl": "https://console.aws.amazon.com/codedeploy/home?region=ap-south-1#/applications/blast-radius-validator-app"
