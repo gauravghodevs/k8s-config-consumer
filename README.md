@@ -40,3 +40,4 @@ An automated Kubernetes progressive configuration delivery controller, non-root 
 ./scripts/package_lambda.sh
 ./scripts/rollout_guard.sh config/candidate-v1.4.yaml config/candidate-v1.4.yaml.sig
 ./scripts/rollout_guard.sh config/candidate-v1.5-runtime-test.yaml
+```

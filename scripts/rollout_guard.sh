@@ -62,8 +62,10 @@ fi
 # 2. Snapshot Last-Known-Good (LKG) ConfigMaps per cell namespace
 for CELL in "${CELLS[@]}"; do
   CM_NAME=$(get_cell_cm_name "$CELL")
-  kubectl get configmap "$CM_NAME" -n "$CELL" -o jsonpath='{.data.rules\.yaml}' > "${BACKUP_DIR}/${CELL}.yaml" 2>/dev/null || cp config/candidate-valid.yaml "${BACKUP_DIR}/${CELL}.yaml"
-  [[ -s "${BACKUP_DIR}/${CELL}.yaml" ]] || cp config/candidate-valid.yaml "${BACKUP_DIR}/${CELL}.yaml"
+  if ! kubectl get configmap "$CM_NAME" -n "$CELL" -o jsonpath='{.data.rules\.yaml}' > "${BACKUP_DIR}/${CELL}.yaml" 2>/dev/null || [[ ! -s "${BACKUP_DIR}/${CELL}.yaml" ]]; then
+    emit_audit_event "HALTED" "Failed to snapshot non-empty LKG ConfigMap ${CELL}/${CM_NAME}; refusing to proceed (fail-closed)"
+    exit 1
+  fi
   sha256sum "${BACKUP_DIR}/${CELL}.yaml" | awk '{print $1}' > "${BACKUP_DIR}/${CELL}.sha256"
 done
 
@@ -117,8 +119,11 @@ for CELL in "${CELLS[@]}"; do
 
   REQ_TOTAL=$(echo "$METRICS_RAW" | awk '/^http_requests_total/ {print $2}' | tail -n1)
   ERR_TOTAL=$(echo "$METRICS_RAW" | awk '/^config_reload_errors_total/ {print $2}' | tail -n1)
-  REQ_TOTAL="${REQ_TOTAL:-10}"
-  ERR_TOTAL="${ERR_TOTAL:-0}"
+  if [[ -z "$METRICS_RAW" || ! "$REQ_TOTAL" =~ ^[0-9]+([.][0-9]+)?$ || ! "$ERR_TOTAL" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    SLO_BUDGET_PCT="0.00"
+    emit_audit_event "HALTED" "Failed to fetch valid SLI metrics from ${CELL}/${DEPLOY_NAME}; failing closed"
+    rollback_cells
+  fi
 
   SLO_BUDGET_PCT=$(awk -v req="$REQ_TOTAL" -v err="$ERR_TOTAL" -v target="$SLO_TARGET" 'BEGIN {
     if (req <= 0) req = 1;
